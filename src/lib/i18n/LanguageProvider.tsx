@@ -11,7 +11,7 @@ import { useMyProfile } from '@data/remote/hooks';
 import { User_Flag_Type_Enum } from '@generated/graphql/apollo-schema';
 import { changeLocale } from '@app/i18n';
 import { clearAssetCache } from '@lib/assetLoader';
-import { loadSimplifiedChineseCardFonts } from '@styles/simplifiedChineseCardText';
+import { useSimplifiedChineseCardFonts } from '@styles/simplifiedChineseCardText';
 
 const NON_LOCALIZED_CARDS = new Set(['en', 'cs', 'vi']);
 const NON_ARKHAMDB_CARDS: { [key: string]: string | undefined } = { 'zh-cn': 'zh' };
@@ -117,22 +117,7 @@ export default function LanguageProvider({ children }: Props) {
     const majorVersionIOS = Platform.OS === 'ios' ? parseInt(Platform.Version, 10) : 0;
     return (lang === 'zh' || lang === 'zh-cn') && Platform.OS === 'ios' && majorVersionIOS >= 13;
   }, [lang]);
-  const wantChineseItalic = usePingFang && lang === 'zh-cn';
-  const [chineseItalicLoaded, setChineseItalicLoaded] = useState(false);
-  useEffect(() => {
-    if (!wantChineseItalic) {
-      return;
-    }
-    let mounted = true;
-    loadSimplifiedChineseCardFonts().then(loaded => {
-      if (mounted) {
-        setChineseItalicLoaded(loaded);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [wantChineseItalic]);
+  const chineseCardFonts = useSimplifiedChineseCardFonts(usePingFang && lang === 'zh-cn');
 
   const context: LanguageContextType = useMemo(() => {
     return {
@@ -142,10 +127,10 @@ export default function LanguageProvider({ children }: Props) {
       colon: getColon(lang),
       arkhamDbDomain: getArkhamDbDomain(lang),
       usePingFang,
-      useChineseItalic: wantChineseItalic && chineseItalicLoaded,
+      chineseCardFonts,
       audioLangs,
     };
-  }, [lang, usePingFang, wantChineseItalic, chineseItalicLoaded, audioLangs]);
+  }, [lang, usePingFang, chineseCardFonts, audioLangs]);
   return (
     <LanguageContext.Provider value={context}>
       { children }

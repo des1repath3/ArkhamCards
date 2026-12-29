@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ChineseCardFonts } from '@styles/simplifiedChineseCardText';
 
 export interface LanguageContextType {
   lang: string;
@@ -6,12 +7,11 @@ export interface LanguageContextType {
   listSeperator: string;
   colon: string;
   usePingFang: boolean;
-  // Simplified Chinese italic card fonts have been downloaded and loaded.
-  useChineseItalic: boolean;
+  chineseCardFonts?: ChineseCardFonts;
   audioLangs: string[];
   arkhamDbDomain: string;
 }
 
-export const LanguageContext = React.createContext<LanguageContextType>({ lang: 'en', useCardTraits: true, listSeperator: ', ', colon: ': ', usePingFang: false, useChineseItalic: false, arkhamDbDomain: 'https://arkhamdb.com', audioLangs: [] });
+export const LanguageContext = React.createContext<LanguageContextType>({ lang: 'en', useCardTraits: true, listSeperator: ', ', colon: ': ', usePingFang: false, arkhamDbDomain: 'https://arkhamdb.com', audioLangs: [] });
 
 export default LanguageContext;

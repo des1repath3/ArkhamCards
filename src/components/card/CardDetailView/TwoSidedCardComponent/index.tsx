@@ -25,7 +25,6 @@ import PlayerCardImage from '../PlayerCardImage';
 import EnemyStatLine from './EnemyStatLine';
 import SlotIcon from './SlotIcon';
 import StyleContext from '@styles/StyleContext';
-import { simplifiedChineseCardBoldItalic } from '@styles/simplifiedChineseCardText';
 import LanguageContext from '@lib/i18n/LanguageContext';
 import CardDetailHeader from './CardDetailHeader';
 import CardFooterInfo from './CardFooterInfo';
@@ -74,8 +73,8 @@ export default function TwoSidedCardComponent(props: Props) {
   const { pressable, card, backCard, linked, notFirst, simple, width } = props;
   const custom = card.custom();
   const { backgroundStyle, fontScale, shadow, colors, typography } = useContext(StyleContext);
-  const { useChineseItalic } = useContext(LanguageContext);
-  const traitFont = useChineseItalic ? simplifiedChineseCardBoldItalic : typography.boldItalic;
+  const { chineseCardFonts } = useContext(LanguageContext);
+  const traitFont = chineseCardFonts?.bolditalic ?? typography.boldItalic;
   const [showBack, toggleShowBack] = useFlag(props.showBack ?? false);
   const isHorizontal = card.type_code === 'act' ||
     card.type_code === 'agenda' ||

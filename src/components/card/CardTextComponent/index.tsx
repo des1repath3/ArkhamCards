@@ -11,7 +11,6 @@ import LanguageContext from '@lib/i18n/LanguageContext';
 import { ArkhamSlimIcon as ArkhamIcon } from '@icons/ArkhamIcon';
 import { ARKHAM_SLIM_GLYPHS } from '@generated/arkhamSlimGlyphs';
 import { m, s } from '@styles/space';
-import { simplifiedChineseCardBoldItalic, simplifiedChineseCardItalic } from '@styles/simplifiedChineseCardText';
 
 interface Props {
   text: string;
@@ -144,7 +143,7 @@ function preprocessText(text: string, noBullet?: boolean, onLinkPress?: boolean)
 }
 
 export default function CardTextComponent({ text, onLinkPress, sizeScale = 1, noBullet, isCard, flavorText, textAlignment }: Props) {
-  const { usePingFang, useChineseItalic } = useContext(LanguageContext);
+  const { usePingFang, chineseCardFonts } = useContext(LanguageContext);
   const context = useContext(StyleContext);
 
   const cleanText = useMemo(() => preprocessText(text, noBullet, !!onLinkPress), [text, noBullet, onLinkPress]);
@@ -180,14 +179,8 @@ export default function CardTextComponent({ text, onLinkPress, sizeScale = 1, no
       ...extraStyle,
     };
 
-    if (useChineseItalic) {
-      const chineseStyles: Record<typeof styleType, TextStyle> = {
-        regular: { fontFamily: 'PingFangTC', fontWeight: '400', fontStyle: 'normal' },
-        bold: { fontFamily: 'PingFangTC', fontWeight: '700', fontStyle: 'normal' },
-        italic: simplifiedChineseCardItalic,
-        bolditalic: simplifiedChineseCardBoldItalic,
-      };
-      return { ...baseStyle, ...chineseStyles[styleType] };
+    if (chineseCardFonts) {
+      return { ...baseStyle, ...chineseCardFonts[styleType] };
     }
 
     if (usePingFang) {
@@ -213,7 +206,7 @@ export default function CardTextComponent({ text, onLinkPress, sizeScale = 1, no
       bolditalic: { fontFamily: 'Alegreya', fontWeight: '700', fontStyle: 'italic' },
     };
     return { ...baseStyle, ...iosStyleMap[styleType] };
-  }, [context, useChineseItalic, usePingFang, scaledSize]);
+  }, [context, chineseCardFonts, usePingFang, scaledSize]);
 
   const renderArkhamIcon = useCallback((iconName: string, size?: number) => {
     const translatedIconName = BAD_ICON_NAMES[iconName] || iconName;
@@ -449,10 +442,10 @@ export default function CardTextComponent({ text, onLinkPress, sizeScale = 1, no
     return <React.Fragment key={key}>{children}</React.Fragment>;
   }, [renderDomNode]);
 
-  const baseTextFont = useMemo<TextStyle>(() => useChineseItalic && flavorText ? simplifiedChineseCardItalic : ({
+  const baseTextFont = useMemo<TextStyle>(() => chineseCardFonts && flavorText ? chineseCardFonts.italic : ({
     fontFamily: usePingFang ? 'PingFangTC' : Platform.OS === 'android' ? (flavorText ? 'Alegreya-Italic' : 'Alegreya-Regular') : 'Alegreya',
     ...(flavorText && Platform.OS !== 'android' && { fontStyle: 'italic' as const }),
-  }), [useChineseItalic, usePingFang, flavorText]);
+  }), [chineseCardFonts, usePingFang, flavorText]);
 
   // Create base text style to use for all text
   const baseTextStyle = useMemo(() => ({
